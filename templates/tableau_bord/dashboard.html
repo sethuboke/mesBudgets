@@ -10,6 +10,43 @@
     <button class="btn btn-primary">Afficher</button>
   </form>
 </div>
+<section class="mb-4" aria-labelledby="quick-access-title">
+  <h2 class="h5 mb-3" id="quick-access-title">Accès rapide</h2>
+  <div class="row g-3">
+    <div class="col-sm-6 col-xl-3">
+      <a class="card module-card module-card--dashboard h-100 text-decoration-none" href="{% url 'dashboard' %}">
+        <div class="card-body">
+          <h3 class="h6 text-dark">Tableau de bord</h3>
+          <p class="small text-muted mb-0">Retrouvez le résumé de vos finances.</p>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <a class="card module-card module-card--operations h-100 text-decoration-none" href="{% url 'operation_list' %}">
+        <div class="card-body">
+          <h3 class="h6 text-dark">Opérations</h3>
+          <p class="small text-muted mb-0">Consultez et ajoutez vos recettes et dépenses.</p>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <a class="card module-card module-card--categories h-100 text-decoration-none" href="{% url 'category_list' %}">
+        <div class="card-body">
+          <h3 class="h6 text-dark">Catégories</h3>
+          <p class="small text-muted mb-0">Organisez vos recettes et dépenses.</p>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <a class="card module-card module-card--budgets h-100 text-decoration-none" href="{% url 'budget_list' %}?month={{ month }}&year={{ year }}">
+        <div class="card-body">
+          <h3 class="h6 text-dark">Budgets</h3>
+          <p class="small text-muted mb-0">Définissez vos limites par catégorie.</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
 <div class="row g-3 mb-4">
   <div class="col-md-4"><div class="card summary-card shadow-sm"><div class="card-body"><div class="text-muted">Recettes</div><div class="fs-3 fw-bold text-success">{{ income|amount_with_spaces }} FCFA</div></div></div></div>
   <div class="col-md-4"><div class="card summary-card shadow-sm"><div class="card-body"><div class="text-muted">Dépenses</div><div class="fs-3 fw-bold text-danger">{{ expense|amount_with_spaces }} FCFA</div></div></div></div>

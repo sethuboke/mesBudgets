@@ -3,4 +3,11 @@ body { background: #f7f9fc; }
 .min-vh-75 { min-height: 75vh; }
 .summary-card { border: 0; border-radius: 0.75rem; }
 .summary-card .card-body { padding: 1.25rem; }
+.module-card { border: 0; border-top: 4px solid; border-radius: 0.75rem; box-shadow: 0 0.125rem 0.5rem rgb(0 0 0 / 8%); transition: transform 150ms ease, box-shadow 150ms ease; }
+.module-card:hover, .module-card:focus-visible { box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 12%); transform: translateY(-2px); }
+.module-card:focus-visible { outline: 3px solid var(--bs-primary); outline-offset: 2px; }
+.module-card--dashboard { border-top-color: #0d6efd; }
+.module-card--operations { border-top-color: #198754; }
+.module-card--categories { border-top-color: #6f42c1; }
+.module-card--budgets { border-top-color: #fd7e14; }
 .progress { height: 0.7rem; }
