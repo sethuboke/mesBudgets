@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Catégories{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <h1 class="h3 mb-3">Catégories</h1>
+    <div class="row g-3">
+      {% for category in categories %}
+      <div class="col-md-6"><div class="card h-100"><div class="card-body d-flex align-items-center">
+        <span class="rounded-circle me-3" style="width:18px;height:18px;background:{{ category.color }}"></span>
+        <div class="flex-grow-1"><strong>{{ category.name }}</strong><div class="small text-muted">{{ category.get_type_display }}</div></div>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'category_update' category.pk %}">Modifier</a>
+        <a class="btn btn-sm btn-outline-danger ms-1" href="{% url 'category_delete' category.pk %}">×</a>
+      </div></div></div>
+      {% empty %}<p>Aucune catégorie.</p>{% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-4"><div class="card"><div class="card-body">
+    <h2 class="h5">Nouvelle catégorie</h2>
+    <form method="post">{% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}<div class="mb-3"><label class="form-label">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}
+      <button class="btn btn-primary w-100" type="submit">Ajouter</button>
+    </form>
+  </div></div></div>
+</div>
+{% endblock %}

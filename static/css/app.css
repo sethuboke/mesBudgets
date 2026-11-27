@@ -1,0 +1,6 @@
+:root { --primary-soft: #eaf2ff; }
+body { background: #f7f9fc; }
+.min-vh-75 { min-height: 75vh; }
+.summary-card { border: 0; border-radius: 0.75rem; }
+.summary-card .card-body { padding: 1.25rem; }
+.progress { height: 0.7rem; }

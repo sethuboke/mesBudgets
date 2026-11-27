@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}<div class="card mx-auto" style="max-width:520px"><div class="card-body">
+  <h1 class="h4">Modifier la catégorie</h1>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Enregistrer</button><a class="btn btn-outline-secondary" href="{% url 'category_list' %}">Annuler</a></form>
+</div></div>{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm"><div class="card-body p-4">
+      <h1 class="h3 mb-4">Connexion</h1>
+      {% if form.errors %}<div class="alert alert-danger">Identifiants incorrects.</div>{% endif %}
+      <form method="post">{% csrf_token %}
+        <div class="mb-3"><label class="form-label">Nom d’utilisateur</label><input class="form-control" name="username" autofocus></div>
+        <div class="mb-3"><label class="form-label">Mot de passe</label><input class="form-control" type="password" name="password"></div>
+        <button class="btn btn-primary w-100" type="submit">Se connecter</button>
+      </form>
+      <div class="mt-3 d-flex justify-content-between">
+        <a href="{% url 'register' %}">Créer un compte</a>
+        <a href="{% url 'password_reset' %}">Mot de passe oublié ?</a>
+      </div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

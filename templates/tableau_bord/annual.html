@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load finance_tags %}
+{% block title %}Vue annuelle{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">Vue annuelle {{ year }}</h1>
+  <div class="d-flex gap-2">{% for available_year in years %}<a class="btn btn-sm {% if available_year == year %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'annual' available_year %}">{{ available_year }}</a>{% endfor %}</div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card summary-card"><div class="card-body"><div class="text-muted">Recettes</div><strong class="text-success">{{ income_total|amount_with_spaces }} FCFA</strong></div></div></div>
+  <div class="col-md-3"><div class="card summary-card"><div class="card-body"><div class="text-muted">Dépenses</div><strong class="text-danger">{{ expense_total|amount_with_spaces }} FCFA</strong></div></div></div>
+  <div class="col-md-3"><div class="card summary-card"><div class="card-body"><div class="text-muted">Solde annuel</div><strong>{{ balance_total|amount_with_spaces }} FCFA</strong></div></div></div>
+  <div class="col-md-3"><div class="card summary-card"><div class="card-body"><div class="text-muted">Moyenne / mois</div><strong>{{ average_income|amount_with_spaces }} FCFA recettes</strong></div></div></div>
+</div>
+<div class="card mb-4"><div class="card-body"><canvas id="annualChart"></canvas></div></div>
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Mois</th><th class="text-end">Recettes</th><th class="text-end">Dépenses</th><th class="text-end">Solde</th><th class="text-end">Solde cumulé</th></tr></thead>
+  <tbody>{% for item in monthly %}<tr><td>{{ item.month_name }}</td><td class="text-end">{{ item.income|amount_with_spaces }} FCFA</td><td class="text-end">{{ item.expense|amount_with_spaces }} FCFA</td><td class="text-end">{{ item.balance|amount_with_spaces }} FCFA</td><td class="text-end fw-semibold">{{ item.cumulative|amount_with_spaces }} FCFA</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{{ annual_chart|json_script:"annual-chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const data = JSON.parse(document.getElementById('annual-chart-data').textContent);
+new Chart(document.getElementById('annualChart'), {
+  type: 'bar',
+  data: {labels: data.labels, datasets: [
+    {type:'bar', label:'Recettes', data:data.income, backgroundColor:'#22c55e'},
+    {type:'bar', label:'Dépenses', data:data.expense, backgroundColor:'#ef4444'},
+    {type:'line', label:'Solde cumulé', data:data.cumulative, borderColor:'#0d6efd', tension:.3}
+  ]},
+  options: {responsive:true}
+});
+</script>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}<div class="card mx-auto" style="max-width:520px"><div class="card-body">
+  <h1 class="h4">Supprimer {{ category.name }} ?</h1>
+  <form method="post">{% csrf_token %}<button class="btn btn-danger">Supprimer</button><a class="btn btn-outline-secondary" href="{% url 'category_list' %}">Annuler</a></form>
+</div></div>{% endblock %}

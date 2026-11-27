@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load finance_tags %}
+{% block content %}
+<div class="card mx-auto" style="max-width:520px"><div class="card-body">
+  <h1 class="h4">Supprimer l’opération ?</h1>
+  <p>{{ operation.category.name }} — {{ operation.amount|amount_with_spaces }} FCFA</p>
+  <form method="post">{% csrf_token %}<button class="btn btn-danger" type="submit">Supprimer</button><a class="btn btn-outline-secondary" href="{% url 'operation_list' %}">Annuler</a></form>
+</div></div>
+{% endblock %}

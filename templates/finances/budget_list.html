@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load finance_tags %}
+{% block title %}Budgets{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">Budgets de {{ month }}/{{ year }}</h1>
+  <form class="d-flex gap-2" method="get"><input class="form-control" type="number" name="month" value="{{ month }}" min="1" max="12"><input class="form-control" type="number" name="year" value="{{ year }}"><button class="btn btn-outline-primary">Afficher</button></form>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    {% for budget in budgets %}
+    <div class="card mb-3"><div class="card-body">
+      <div class="d-flex justify-content-between"><strong>{{ budget.category.name }}</strong><span>{{ budget.amount|amount_with_spaces }} FCFA</span></div>
+    </div></div>
+    {% empty %}<div class="alert alert-light">Aucun budget pour cette période.</div>{% endfor %}
+  </div>
+  <div class="col-lg-5"><div class="card"><div class="card-body">
+    <h2 class="h5">Ajouter un plafond</h2>
+    <form method="post">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}<div class="mb-3"><label class="form-label">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}<button class="btn btn-primary w-100">Enregistrer</button></form>
+  </div></div></div>
+</div>
+{% endblock %}

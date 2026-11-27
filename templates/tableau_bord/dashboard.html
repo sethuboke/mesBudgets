@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load finance_tags %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3">Tableau de bord</h1>
+  <form class="d-flex gap-2" method="get">
+    <select class="form-select" name="month">{% for number, name in months %}<option value="{{ number }}" {% if number == month %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    <select class="form-select" name="year">{% for year in years %}<option value="{{ year }}" {% if year == year %}selected{% endif %}>{{ year }}</option>{% endfor %}</select>
+    <button class="btn btn-primary">Afficher</button>
+  </form>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card summary-card shadow-sm"><div class="card-body"><div class="text-muted">Recettes</div><div class="fs-3 fw-bold text-success">{{ income|amount_with_spaces }} FCFA</div></div></div></div>
+  <div class="col-md-4"><div class="card summary-card shadow-sm"><div class="card-body"><div class="text-muted">Dépenses</div><div class="fs-3 fw-bold text-danger">{{ expense|amount_with_spaces }} FCFA</div></div></div></div>
+  <div class="col-md-4"><div class="card summary-card shadow-sm"><div class="card-body"><div class="text-muted">Solde</div><div class="fs-3 fw-bold {% if balance >= 0 %}text-primary{% else %}text-danger{% endif %}">{{ balance|amount_with_spaces }} FCFA</div></div></div></div>
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-5"><div class="card h-100"><div class="card-body"><h2 class="h5">Dépenses par catégorie</h2><canvas id="expenseChart"></canvas></div></div></div>
+  <div class="col-lg-7"><div class="card h-100"><div class="card-body">
+    <h2 class="h5">5 dernières opérations</h2>
+    <div class="table-responsive"><table class="table table-sm mb-0"><tbody>
+    {% for operation in recent_operations %}
+      <tr><td>{{ operation.date|date:"d/m" }}</td><td>{{ operation.category.name }}</td><td class="text-end {% if operation.type == 'RECETTE' %}text-success{% else %}text-danger{% endif %}">{% if operation.type == 'RECETTE' %}+{% else %}-{% endif %}{{ operation.amount|amount_with_spaces }} FCFA</td></tr>
+    {% empty %}<tr><td class="text-muted">Aucune opération ce mois-ci.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div></div></div>
+</div>
+<div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h5 mb-0">Budgets</h2><a href="{% url 'budget_list' %}?month={{ month }}&year={{ year }}" class="btn btn-sm btn-outline-primary">Gérer</a></div>
+<div class="row g-3">
+  {% for budget in budgets %}
+  <div class="col-md-6"><div class="card"><div class="card-body">
+    <div class="d-flex justify-content-between"><strong>{{ budget.category.name }}</strong><span>{{ budget.spent|amount_with_spaces }} / {{ budget.amount|amount_with_spaces }} FCFA</span></div>
+    <div class="progress mt-2"><div class="progress-bar bg-{{ budget.color }}" role="progressbar" style="width: {{ budget.percentage }}%"></div></div>
+  </div></div></div>
+  {% empty %}<div class="col-12"><div class="alert alert-light">Aucun budget configuré pour ce mois.</div></div>{% endfor %}
+</div>
+<div class="mt-4"><a class="btn btn-outline-primary" href="{% url 'annual' year %}">Voir la vue annuelle</a></div>
+{{ expense_chart|json_script:"expense-chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const chartData = JSON.parse(document.getElementById('expense-chart-data').textContent);
+new Chart(document.getElementById('expenseChart'), {
+  type: 'doughnut',
+  data: {labels: chartData.labels, datasets: [{data: chartData.values, backgroundColor: chartData.colors}]},
+  options: {plugins: {legend: {position: 'bottom'}}}
+});
+</script>
+{% endblock %}
