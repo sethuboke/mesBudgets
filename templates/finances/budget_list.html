@@ -10,7 +10,11 @@
   <div class="col-lg-7">
     {% for budget in budgets %}
     <div class="card mb-3"><div class="card-body">
-      <div class="d-flex justify-content-between"><strong>{{ budget.category.name }}</strong><span>{{ budget.amount|amount_with_spaces }} FCFA</span></div>
+      <div class="d-flex justify-content-between gap-3"><strong>{{ budget.category.name }}</strong><span class="text-end">{{ budget.spent|amount_with_spaces }} / {{ budget.amount|amount_with_spaces }} FCFA</span></div>
+      <div class="d-flex justify-content-between mt-2 small"><span>Utilisé</span><strong>{{ budget.percentage_used|floatformat:0 }}%</strong></div>
+      <div class="progress mt-1" role="progressbar" aria-label="Progression du budget {{ budget.category.name }}" aria-valuenow="{{ budget.percentage|floatformat:0 }}" aria-valuetext="{{ budget.percentage_used|floatformat:0 }}% utilisé" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar bg-{{ budget.color }}" style="width: {{ budget.percentage|floatformat:0 }}%"></div>
+      </div>
     </div></div>
     {% empty %}<div class="alert alert-light">Aucun budget pour cette période.</div>{% endfor %}
   </div>

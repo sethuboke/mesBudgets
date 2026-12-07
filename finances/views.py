@@ -3,11 +3,24 @@ from datetime import date
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import BudgetForm, CategoryForm, OperationForm
 from .models import Budget, Category, Operation
+
+CATEGORY_ICONS = {
+    'alimentation': 'bi-egg-fried',
+    'santé': 'bi-heart-pulse',
+    'sante': 'bi-heart-pulse',
+    'loisirs': 'bi-stars',
+    'logement': 'bi-house-heart',
+    'salaire': 'bi-cash-coin',
+    'stock': 'bi-box-seam',
+    'transport': 'bi-truck',
+    'vente': 'bi-cash-coin',
+    'ventes': 'bi-cash-coin',
+}
 
 
 @login_required
@@ -101,9 +114,16 @@ def category_list(request):
                 form.add_error('name', 'Cette catégorie existe déjà pour ce type.')
     else:
         form = CategoryForm()
+    categories = Category.objects.filter(user=request.user).annotate(
+        operation_count=Count('operations'),
+    )
+    for category in categories:
+        default_icon = 'bi-cash-stack' if category.type == Category.Type.INCOME else 'bi-receipt'
+        category.icon_name = CATEGORY_ICONS.get(category.name.casefold(), default_icon)
+
     return render(request, 'finances/category_list.html', {
         'form': form,
-        'categories': Category.objects.filter(user=request.user),
+        'categories': categories,
     })
 
 
@@ -153,7 +173,27 @@ def budget_list(request):
     else:
         form = BudgetForm(initial={'month': month, 'year': year}, user=request.user)
 
-    budgets = Budget.objects.filter(user=request.user, month=month, year=year).select_related('category')
+    budgets = list(
+        Budget.objects.filter(user=request.user, month=month, year=year).select_related('category')
+    )
+    spent_by_category = dict(
+        Operation.objects.filter(
+            user=request.user,
+            type=Operation.Type.EXPENSE,
+            date__year=year,
+            date__month=month,
+        ).values_list('category_id').annotate(total=Sum('amount'))
+    )
+    for budget in budgets:
+        budget.spent = spent_by_category.get(budget.category_id, 0)
+        budget.percentage_used = (budget.spent / budget.amount) * 100
+        budget.percentage = min(budget.percentage_used, 100)
+        budget.color = (
+            'success' if budget.percentage_used < 75
+            else 'warning' if budget.percentage_used <= 100
+            else 'danger'
+        )
+
     return render(request, 'finances/budget_list.html', {
         'form': form,
         'budgets': budgets,

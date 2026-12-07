@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 
 from .templatetags.finance_tags import amount_with_spaces
-from .models import Category, Operation
+from .models import Budget, Category, Operation
 
 
 class AmountFormattingTests(TestCase):
@@ -84,6 +84,33 @@ class FinanceRulesTests(TestCase):
         self.assertEqual(operation.category, self.expense)
         self.assertEqual(operation.amount, Decimal('12.50'))
 
+    def test_category_list_shows_operation_count_and_category_icon(self):
+        Operation.objects.create(
+            user=self.user,
+            category=self.expense,
+            type=Operation.Type.EXPENSE,
+            amount=Decimal('25.00'),
+            date=date.today(),
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get('/categories/')
+
+        self.assertContains(response, 'Transport')
+        self.assertContains(response, '1 opération')
+        self.assertContains(response, 'bi-truck')
+        self.assertContains(response, 'Nouvelle catégorie')
+        self.assertContains(response, 'categoryCreateModal')
+
+        response = self.client.post('/categories/', {
+            'name': 'Courses',
+            'type': Category.Type.EXPENSE,
+            'color': '#ff8800',
+        })
+
+        self.assertRedirects(response, '/categories/')
+        self.assertTrue(Category.objects.filter(user=self.user, name='Courses').exists())
+
     def test_operation_list_formats_amount_with_thousands_separator(self):
         Operation.objects.create(
             user=self.user,
@@ -97,3 +124,50 @@ class FinanceRulesTests(TestCase):
         response = self.client.get('/operations/')
 
         self.assertContains(response, '115 000.00 FCFA')
+
+    def test_budget_list_shows_monthly_usage_and_over_budget_state(self):
+        month = 5
+        year = 2025
+        Budget.objects.create(user=self.user, category=self.expense, amount=Decimal('100.00'), month=month, year=year)
+        over_budget_category = Category.objects.create(
+            user=self.user,
+            name='Logement',
+            type=Category.Type.EXPENSE,
+        )
+        Budget.objects.create(
+            user=self.user,
+            category=over_budget_category,
+            amount=Decimal('100.00'),
+            month=month,
+            year=year,
+        )
+        Operation.objects.create(
+            user=self.user,
+            category=self.expense,
+            type=Operation.Type.EXPENSE,
+            amount=Decimal('60.00'),
+            date=date(year, month, 10),
+        )
+        Operation.objects.create(
+            user=self.user,
+            category=over_budget_category,
+            type=Operation.Type.EXPENSE,
+            amount=Decimal('125.00'),
+            date=date(year, month, 11),
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get('/budgets/', {'month': month, 'year': year})
+
+        self.assertContains(response, '60%')
+        self.assertContains(response, '125%')
+        self.assertContains(response, 'bg-success')
+        self.assertContains(response, 'bg-danger')
+        self.assertContains(response, 'style="width: 100%"')
+
+        dashboard_response = self.client.get('/dashboard/', {'month': month, 'year': year})
+
+        self.assertContains(dashboard_response, '60%')
+        self.assertContains(dashboard_response, '125%')
+        self.assertContains(dashboard_response, 'bg-danger')
+        self.assertEqual(dashboard_response.context['budget_count'], 2)

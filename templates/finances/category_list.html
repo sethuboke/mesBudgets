@@ -1,27 +1,82 @@
 {% extends "base.html" %}
+{% block body_class %}category-page{% endblock %}
 {% block title %}Catégories{% endblock %}
 {% block content %}
+<div class="category-heading">
+  <div>
+    <p class="category-eyebrow">ORGANISATION FINANCIÈRE</p>
+    <h1>Catégories</h1>
+    <p class="category-subtitle">Vos catégories de recettes et de dépenses.</p>
+  </div>
+  <button class="btn category-add-button" type="button" data-bs-toggle="modal" data-bs-target="#categoryCreateModal">
+    <i class="bi bi-plus-lg" aria-hidden="true"></i> Nouvelle catégorie
+  </button>
+</div>
 <div class="row g-4">
-  <div class="col-lg-8">
-    <h1 class="h3 mb-3">Catégories</h1>
-    <div class="row g-3">
-      {% for category in categories %}
-      <div class="col-md-6"><div class="card h-100"><div class="card-body d-flex align-items-center">
-        <span class="rounded-circle me-3" style="width:18px;height:18px;background:{{ category.color }}"></span>
-        <div class="flex-grow-1"><strong>{{ category.name }}</strong><div class="small text-muted">{{ category.get_type_display }}</div></div>
-        <a class="btn btn-sm btn-outline-secondary" href="{% url 'category_update' category.pk %}">Modifier</a>
-        <a class="btn btn-sm btn-outline-danger ms-1" href="{% url 'category_delete' category.pk %}">×</a>
-      </div></div></div>
-      {% empty %}<p>Aucune catégorie.</p>{% endfor %}
+  {% for category in categories %}
+  <div class="col-md-6 col-lg-4">
+    <article class="card category-card h-100">
+      <div class="card-body">
+        <div class="category-card__heading">
+          <span class="category-icon" style="--category-color: {{ category.color }}"><i class="bi {{ category.icon_name }}" aria-hidden="true"></i></span>
+          <h2 class="category-card__title">{{ category.name }}</h2>
+        </div>
+        <p class="category-card__meta">Catégorie de {{ category.get_type_display|lower }} ·
+          {% if category.operation_count == 0 %}Aucune opération{% elif category.operation_count == 1 %}1 opération{% else %}{{ category.operation_count }} opérations{% endif %}
+        </p>
+        <div class="category-card__actions">
+          <a class="btn category-action category-action--edit" href="{% url 'category_update' category.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Modifier</a>
+          {% if category.operation_count %}
+          <button class="btn category-action category-action--delete" type="button" disabled title="Cette catégorie contient des opérations."><i class="bi bi-trash3" aria-hidden="true"></i> Supprimer</button>
+          {% else %}
+          <a class="btn category-action category-action--delete" href="{% url 'category_delete' category.pk %}"><i class="bi bi-trash3" aria-hidden="true"></i> Supprimer</a>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="category-empty">Aucune catégorie pour le moment.</div></div>
+  {% endfor %}
+</div>
+
+<div class="modal fade" id="categoryCreateModal" tabindex="-1" aria-labelledby="categoryCreateTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content category-modal">
+      <div class="modal-header">
+        <div>
+          <p class="category-eyebrow mb-1">NOUVELLE ENTRÉE</p>
+          <h2 class="modal-title h4" id="categoryCreateTitle">Nouvelle catégorie</h2>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="modal-body">
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+          {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button class="btn category-add-button" type="submit"><i class="bi bi-check2" aria-hidden="true"></i> Ajouter</button>
+        </div>
+      </form>
     </div>
   </div>
-  <div class="col-lg-4"><div class="card"><div class="card-body">
-    <h2 class="h5">Nouvelle catégorie</h2>
-    <form method="post">{% csrf_token %}
-      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
-      {% for field in form %}<div class="mb-3"><label class="form-label">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}
-      <button class="btn btn-primary w-100" type="submit">Ajouter</button>
-    </form>
-  </div></div></div>
 </div>
+{% endblock %}
+{% block scripts %}
+{% if form.errors %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('categoryCreateModal')).show();
+});
+</script>
+{% endif %}
 {% endblock %}

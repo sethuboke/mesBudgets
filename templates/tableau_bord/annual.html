@@ -12,7 +12,17 @@
   <div class="col-md-3"><div class="card summary-card"><div class="card-body"><div class="text-muted">Solde annuel</div><strong>{{ balance_total|amount_with_spaces }} FCFA</strong></div></div></div>
   <div class="col-md-3"><div class="card summary-card"><div class="card-body"><div class="text-muted">Moyenne / mois</div><strong>{{ average_income|amount_with_spaces }} FCFA recettes</strong></div></div></div>
 </div>
-<div class="card mb-4"><div class="card-body"><canvas id="annualChart"></canvas></div></div>
+<section class="card annual-chart-card mb-4" aria-labelledby="annual-chart-title">
+  <div class="card-body">
+    <div class="mb-3">
+      <h2 class="h5 mb-1" id="annual-chart-title">Évolution mensuelle</h2>
+      <p class="small text-muted mb-0">Recettes et dépenses comparées sur la même échelle (FCFA).</p>
+    </div>
+    <div class="annual-chart-container">
+      <canvas id="annualChart" role="img" aria-label="Courbes mensuelles des recettes et des dépenses"></canvas>
+    </div>
+  </div>
+</section>
 <div class="card"><div class="table-responsive"><table class="table mb-0">
   <thead><tr><th>Mois</th><th class="text-end">Recettes</th><th class="text-end">Dépenses</th><th class="text-end">Solde</th><th class="text-end">Solde cumulé</th></tr></thead>
   <tbody>{% for item in monthly %}<tr><td>{{ item.month_name }}</td><td class="text-end">{{ item.income|amount_with_spaces }} FCFA</td><td class="text-end">{{ item.expense|amount_with_spaces }} FCFA</td><td class="text-end">{{ item.balance|amount_with_spaces }} FCFA</td><td class="text-end fw-semibold">{{ item.cumulative|amount_with_spaces }} FCFA</td></tr>{% endfor %}</tbody>
@@ -23,14 +33,30 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
 const data = JSON.parse(document.getElementById('annual-chart-data').textContent);
+const amountFormatter = new Intl.NumberFormat('fr-FR');
 new Chart(document.getElementById('annualChart'), {
-  type: 'bar',
+  type: 'line',
   data: {labels: data.labels, datasets: [
-    {type:'bar', label:'Recettes', data:data.income, backgroundColor:'#22c55e'},
-    {type:'bar', label:'Dépenses', data:data.expense, backgroundColor:'#ef4444'},
-    {type:'line', label:'Solde cumulé', data:data.cumulative, borderColor:'#0d6efd', tension:.3}
+    {label: 'Recettes', data: data.income, yAxisID: 'y', borderColor: '#16845b', backgroundColor: '#16845b', pointRadius: 3, pointHoverRadius: 5, tension: 0.3},
+    {label: 'Dépenses', data: data.expense, yAxisID: 'y', borderColor: '#d65a31', backgroundColor: '#d65a31', pointRadius: 3, pointHoverRadius: 5, tension: 0.3}
   ]},
-  options: {responsive:true}
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: {mode: 'index', intersect: false},
+    plugins: {
+      legend: {position: 'bottom'},
+      tooltip: {callbacks: {label: (context) => `${context.dataset.label}: ${amountFormatter.format(context.parsed.y)} FCFA`}}
+    },
+    scales: {
+      x: {grid: {display: false}},
+      y: {
+        beginAtZero: true,
+        title: {display: true, text: 'Montant (FCFA)'},
+        ticks: {callback: (value) => amountFormatter.format(value)}
+      }
+    }
+  }
 });
 </script>
 {% endblock %}

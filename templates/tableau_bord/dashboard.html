@@ -2,55 +2,88 @@
 {% load finance_tags %}
 {% block title %}Tableau de bord{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-  <h1 class="h3">Tableau de bord</h1>
-  <form class="d-flex gap-2" method="get">
-    <select class="form-select" name="month">{% for number, name in months %}<option value="{{ number }}" {% if number == month %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
-    <select class="form-select" name="year">{% for year in years %}<option value="{{ year }}" {% if year == year %}selected{% endif %}>{{ year }}</option>{% endfor %}</select>
-    <button class="btn btn-primary">Afficher</button>
+<header class="dashboard-header mb-4">
+  <div class="dashboard-header__brand">
+    <span class="dashboard-header__icon"><i class="bi bi-wallet2" aria-hidden="true"></i></span>
+    <div>
+      <p class="dashboard-header__eyebrow mb-1">GESTION FINANCIÈRE</p>
+      <h1 class="dashboard-header__title mb-0">Mon Budget <span>Tableau de bord</span></h1>
+    </div>
+  </div>
+  <form class="dashboard-period" method="get" aria-label="Choisir la période">
+    <select class="form-select" name="month" aria-label="Mois">{% for number, name in months %}<option value="{{ number }}" {% if number == month %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    <select class="form-select" name="year" aria-label="Année">{% for year_option in years %}<option value="{{ year_option }}" {% if year_option == year %}selected{% endif %}>{{ year_option }}</option>{% endfor %}</select>
+    <button class="btn dashboard-period__button" type="submit">Afficher</button>
   </form>
-</div>
-<section class="mb-4" aria-labelledby="quick-access-title">
-  <h2 class="h5 mb-3" id="quick-access-title">Accès rapide</h2>
+</header>
+<section class="dashboard-stats mb-4" aria-label="Résumé financier">
   <div class="row g-3">
-    <div class="col-sm-6 col-xl-3">
-      <a class="card module-card module-card--dashboard h-100 text-decoration-none" href="{% url 'dashboard' %}">
-        <div class="card-body">
-          <h3 class="h6 text-dark">Tableau de bord</h3>
-          <p class="small text-muted mb-0">Retrouvez le résumé de vos finances.</p>
-        </div>
-      </a>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <article class="dashboard-stat dashboard-stat--income h-100">
+        <div class="dashboard-stat__top"><div><div class="dashboard-stat__label">Recettes totales</div><div class="dashboard-stat__value">{{ income|amount_with_spaces }} <small>FCFA</small></div></div><span class="dashboard-stat__icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></span></div>
+        <div class="dashboard-stat__note">Entrées sur la période</div>
+      </article>
     </div>
-    <div class="col-sm-6 col-xl-3">
-      <a class="card module-card module-card--operations h-100 text-decoration-none" href="{% url 'operation_list' %}">
-        <div class="card-body">
-          <h3 class="h6 text-dark">Opérations</h3>
-          <p class="small text-muted mb-0">Consultez et ajoutez vos recettes et dépenses.</p>
-        </div>
-      </a>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <article class="dashboard-stat dashboard-stat--expense h-100">
+        <div class="dashboard-stat__top"><div><div class="dashboard-stat__label">Dépenses totales</div><div class="dashboard-stat__value">{{ expense|amount_with_spaces }} <small>FCFA</small></div></div><span class="dashboard-stat__icon"><i class="bi bi-cart-dash" aria-hidden="true"></i></span></div>
+        <div class="dashboard-stat__note">Sorties sur la période</div>
+      </article>
     </div>
-    <div class="col-sm-6 col-xl-3">
-      <a class="card module-card module-card--categories h-100 text-decoration-none" href="{% url 'category_list' %}">
-        <div class="card-body">
-          <h3 class="h6 text-dark">Catégories</h3>
-          <p class="small text-muted mb-0">Organisez vos recettes et dépenses.</p>
-        </div>
-      </a>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <article class="dashboard-stat dashboard-stat--budgets h-100">
+        <div class="dashboard-stat__top"><div><div class="dashboard-stat__label">Budgets actifs</div><div class="dashboard-stat__value">{{ budget_count }} <small>catégories</small></div></div><span class="dashboard-stat__icon"><i class="bi bi-pie-chart" aria-hidden="true"></i></span></div>
+        <div class="dashboard-stat__note">Plafonds définis ce mois</div>
+      </article>
     </div>
-    <div class="col-sm-6 col-xl-3">
-      <a class="card module-card module-card--budgets h-100 text-decoration-none" href="{% url 'budget_list' %}?month={{ month }}&year={{ year }}">
-        <div class="card-body">
-          <h3 class="h6 text-dark">Budgets</h3>
-          <p class="small text-muted mb-0">Définissez vos limites par catégorie.</p>
-        </div>
-      </a>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <article class="dashboard-stat dashboard-stat--balance h-100">
+        <div class="dashboard-stat__top"><div><div class="dashboard-stat__label">Solde</div><div class="dashboard-stat__value">{{ balance|amount_with_spaces }} <small>FCFA</small></div></div><span class="dashboard-stat__icon"><i class="bi bi-wallet" aria-hidden="true"></i></span></div>
+        <div class="dashboard-stat__note">Recettes moins dépenses</div>
+      </article>
     </div>
   </div>
 </section>
-<div class="row g-3 mb-4">
-  <div class="col-md-4"><div class="card summary-card shadow-sm"><div class="card-body"><div class="text-muted">Recettes</div><div class="fs-3 fw-bold text-success">{{ income|amount_with_spaces }} FCFA</div></div></div></div>
-  <div class="col-md-4"><div class="card summary-card shadow-sm"><div class="card-body"><div class="text-muted">Dépenses</div><div class="fs-3 fw-bold text-danger">{{ expense|amount_with_spaces }} FCFA</div></div></div></div>
-  <div class="col-md-4"><div class="card summary-card shadow-sm"><div class="card-body"><div class="text-muted">Solde</div><div class="fs-3 fw-bold {% if balance >= 0 %}text-primary{% else %}text-danger{% endif %}">{{ balance|amount_with_spaces }} FCFA</div></div></div></div>
+<div class="row g-4 align-items-stretch mb-4">
+  <div class="col-lg-7">
+    <section class="budget-overview dashboard-feature-panel h-100" aria-labelledby="budget-overview-title">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+          <h2 class="h4 mb-1" id="budget-overview-title">Suivi des budgets</h2>
+          <p class="text-muted mb-0">Dépenses par catégorie · {{ month }}/{{ year }}</p>
+        </div>
+        <a href="{% url 'budget_list' %}?month={{ month }}&year={{ year }}" class="btn btn-sm btn-outline-primary">Gérer</a>
+      </div>
+      <div class="budget-list">
+        {% for budget in budgets|slice:":4" %}
+        <article class="budget-row">
+          <div class="d-flex justify-content-between align-items-center gap-3">
+            <strong>{{ budget.category.name }}</strong>
+            <span class="budget-progress-card__percent text-{{ budget.color }}">{{ budget.percentage_used|floatformat:0 }}%</span>
+          </div>
+          <div class="d-flex justify-content-between small text-muted mt-1"><span>{{ budget.spent|amount_with_spaces }} / {{ budget.amount|amount_with_spaces }} FCFA</span><span>utilisés</span></div>
+          <div class="progress mt-2" role="progressbar" aria-label="Progression du budget {{ budget.category.name }}" aria-valuenow="{{ budget.percentage|floatformat:0 }}" aria-valuetext="{{ budget.percentage_used|floatformat:0 }}% utilisé" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar bg-{{ budget.color }}" style="width: {{ budget.percentage|floatformat:0 }}%"></div>
+          </div>
+        </article>
+        {% empty %}
+        <div class="alert alert-light mb-0">Aucun budget configuré pour ce mois.</div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-5">
+    <section class="quick-actions dashboard-feature-panel h-100" aria-labelledby="quick-access-title">
+      <h2 class="h4 mb-1" id="quick-access-title">Accès rapide</h2>
+      <p class="text-muted mb-3">Actions courantes</p>
+      <div class="d-grid gap-2">
+        <a class="quick-action quick-action--primary" href="{% url 'operation_create' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i><span>Nouvelle opération</span><i class="bi bi-arrow-up-right ms-auto" aria-hidden="true"></i></a>
+        <a class="quick-action" href="{% url 'budget_list' %}?month={{ month }}&year={{ year }}"><i class="bi bi-pie-chart" aria-hidden="true"></i><span>Gérer les budgets</span><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></a>
+        <a class="quick-action" href="{% url 'category_list' %}"><i class="bi bi-tags" aria-hidden="true"></i><span>Gérer les catégories</span><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></a>
+        <a class="quick-action" href="{% url 'annual' year %}"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Voir les rapports</span><i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i></a>
+      </div>
+    </section>
+  </div>
 </div>
 <div class="row g-4 mb-4">
   <div class="col-lg-5"><div class="card h-100"><div class="card-body"><h2 class="h5">Dépenses par catégorie</h2><canvas id="expenseChart"></canvas></div></div></div>
@@ -62,15 +95,6 @@
     {% empty %}<tr><td class="text-muted">Aucune opération ce mois-ci.</td></tr>{% endfor %}
     </tbody></table></div>
   </div></div></div>
-</div>
-<div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h5 mb-0">Budgets</h2><a href="{% url 'budget_list' %}?month={{ month }}&year={{ year }}" class="btn btn-sm btn-outline-primary">Gérer</a></div>
-<div class="row g-3">
-  {% for budget in budgets %}
-  <div class="col-md-6"><div class="card"><div class="card-body">
-    <div class="d-flex justify-content-between"><strong>{{ budget.category.name }}</strong><span>{{ budget.spent|amount_with_spaces }} / {{ budget.amount|amount_with_spaces }} FCFA</span></div>
-    <div class="progress mt-2"><div class="progress-bar bg-{{ budget.color }}" role="progressbar" style="width: {{ budget.percentage }}%"></div></div>
-  </div></div></div>
-  {% empty %}<div class="col-12"><div class="alert alert-light">Aucun budget configuré pour ce mois.</div></div>{% endfor %}
 </div>
 <div class="mt-4"><a class="btn btn-outline-primary" href="{% url 'annual' year %}">Voir la vue annuelle</a></div>
 {{ expense_chart|json_script:"expense-chart-data" }}
